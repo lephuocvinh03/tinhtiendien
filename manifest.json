@@ -1,0 +1,25 @@
+{
+  "name": "Bảng Tính Tiền Điện - Điện lực Lộc Ninh",
+  "short_name": "Tính Tiền Điện",
+  "description": "Công cụ tính tiền điện theo QĐ 1279/QĐ-BCT cho Điện lực Lộc Ninh",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e4d38",
+  "theme_color": "#0d1f18",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

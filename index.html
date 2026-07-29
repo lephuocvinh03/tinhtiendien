@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f4faf7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bảng Tính Tiền Điện">
+<title>Bảng Tính Tiền Điện — Điện lực Lộc Ninh</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --navy:#f4faf7;--navy2:#ffffff;--navy3:#eef7f2;--navy4:#e3f1ea;
+  --blue:#0e9f6e;--blue2:#10b981;--blue3:#047857;
+  --cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--orange:#f97316;--purple:#8b5cf6;
+  --card:rgba(16,101,71,.04);--border:rgba(16,60,45,.10);--border2:rgba(16,60,45,.18);
+  --t1:#0f2e22;--t2:#3f6b56;--t3:#6f9384;--t4:#a9c4b8;
+  --r:12px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:22.5px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--navy);color:var(--t1);min-height:100vh;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+
+/* TOAST */
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:var(--navy3);border:1px solid var(--border2);color:var(--t1);padding:9px 18px;border-radius:24px;font-size:18px;font-weight:600;z-index:9999;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{opacity:1}
+
+/* HEADER */
+.hd{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 14px;height:56px;display:flex;align-items:center;gap:10px}
+.hd-logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0}
+.hd-info{flex:1;min-width:0}
+.hd-title{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.hd-sub{font-size:15px;color:var(--t2);margin-top:1px}
+.hd-badge{background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.35);color:#059669;padding:3px 8px;border-radius:12px;font-size:13.5px;font-weight:700;flex-shrink:0}
+
+/* TOP TABS (nhóm khách hàng) */
+.group-tabs{display:flex;overflow-x:auto;gap:0;background:var(--navy2);border-bottom:1px solid var(--border);scrollbar-width:none;padding:0 2px}
+.group-tabs::-webkit-scrollbar{display:none}
+.gtab{flex-shrink:0;padding:10px 14px;border:none;background:none;cursor:pointer;font-size:18px;font-weight:600;color:var(--t3);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;display:flex;align-items:center;gap:5px}
+.gtab:hover{color:var(--t2)}
+.gtab.active{color:var(--blue3);border-bottom-color:var(--blue3)}
+.gtab-dot{width:7px;height:7px;border-radius:50%}
+
+/* SCROLL BODY */
+.body-wrap{padding-top:0;padding-bottom:calc(68px + var(--safe-b))}
+
+/* CONTENT */
+.content{padding:14px}
+
+/* PANEL */
+.panel{display:none}.panel.active{display:block}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.card-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:18px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.card-body{padding:14px}
+
+/* FORM */
+.fg{margin-bottom:12px}
+.fg:last-child{margin-bottom:0}
+.lbl{display:block;font-size:15px;font-weight:700;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.inp,.sel{width:100%;padding:10px 13px;border-radius:8px;background:var(--navy3);border:1px solid var(--border);color:var(--t1);font-size:21px;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.inp:focus,.sel:focus{border-color:var(--blue2)}
+.inp::placeholder{color:var(--t4)}
+.sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%238db4d8' d='M1 1l4.5 4.5L10 1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inp-note{font-size:15px;color:var(--t3);margin-top:4px;line-height:1.5}
+
+/* SLIDER */
+.slider-wrap{margin-top:8px}
+.slider{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:var(--border2);outline:none}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--blue2);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.slider-labels{display:flex;justify-content:space-between;font-size:13.5px;color:var(--t3);margin-top:4px}
+
+/* KHUNG GIỜ (Sản xuất & KD) */
+.khung-gio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.kg-item{background:var(--navy3);border:1px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .2s}
+.kg-item.active{border-color:var(--blue2);background:rgba(16,185,129,.14)}
+.kg-ico{font-size:27px;margin-bottom:4px}
+.kg-name{font-size:15px;font-weight:700;color:var(--t2);margin-bottom:2px}
+.kg-price{font-size:16.5px;font-weight:800;color:var(--t1);font-family:'Courier New',monospace}
+.kg-time{font-size:13.5px;color:var(--t3);margin-top:2px;line-height:1.4}
+
+/* RESULT */
+.result-box{background:linear-gradient(135deg,#0e4d38,#0a2e21);border-radius:var(--r);padding:18px;margin-bottom:12px;border:1px solid rgba(16,185,129,.3)}
+.result-top{text-align:center;margin-bottom:14px}
+.result-lbl{font-size:15px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.result-main{font-size:51px;font-weight:900;letter-spacing:-.03em;color:#fff;line-height:1}
+.result-unit{font-size:21px;font-weight:400;color:rgba(255,255,255,.5);margin-left:4px}
+.result-vat{font-size:16.5px;color:rgba(255,255,255,.45);margin-top:5px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.result-mini{background:rgba(255,255,255,.1);border-radius:8px;padding:10px;text-align:center;border:1px solid rgba(255,255,255,.14)}
+.result-mini-lbl{font-size:13.5px;color:rgba(255,255,255,.7);font-weight:600;margin-bottom:3px;text-transform:uppercase}
+.result-mini-val{font-size:21px;font-weight:800;color:#fff}
+
+/* BREAKDOWN TABLE */
+.breakdown{border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.bd-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border)}
+.bd-row:last-child{border-bottom:none}
+.bd-row.dimmed{opacity:.3}
+.bd-row.total-row{background:rgba(16,185,129,.14);border-top:1px solid rgba(16,185,129,.28)}
+.bd-num{width:22px;height:22px;border-radius:50%;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.bd-info{flex:1;min-width:0}
+.bd-kwh{font-size:18px;font-weight:700;color:var(--t1)}
+.bd-calc{font-size:15px;color:var(--t3);margin-top:1px}
+.bd-money{font-size:18px;font-weight:800;font-family:'Courier New',monospace;text-align:right;flex-shrink:0}
+
+/* BAR */
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-lbl{font-size:15px;color:var(--t2);width:70px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.bar-val{font-size:15px;color:var(--t2);min-width:42px;text-align:right;font-family:'Courier New',monospace}
+
+/* INFO BOX */
+.info-box{padding:10px 13px;border-radius:8px;font-size:16.5px;line-height:1.6;margin-bottom:10px;display:flex;gap:8px}
+.info-blue{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);color:#047857}
+.info-amber{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);color:#92400e}
+.info-green{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);color:#047857}
+.info-red{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#b91c1c}
+.info-ico{font-size:22.5px;flex-shrink:0;margin-top:1px}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:16.5px;font-weight:600;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--t3);white-space:nowrap;transition:all .2s}
+.chip.active{background:rgba(16,185,129,.16);border-color:var(--blue2);color:var(--blue3)}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;height:calc(60px + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:5px}
+.bnav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;color:var(--t4);transition:color .2s}
+.bnav-btn.active{color:var(--blue3)}
+.bnav-ico{font-size:30px;line-height:1}
+.bnav-lbl{font-size:13.5px;font-weight:600;letter-spacing:.02em}
+
+/* COMPARE TABLE */
+.cmp-table{width:100%;border-collapse:collapse;font-size:16.5px}
+.cmp-table th{background:var(--navy3);color:var(--t2);padding:7px 10px;text-align:left;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cmp-table th:not(:first-child){text-align:right}
+.cmp-table td{padding:8px 10px;border-bottom:1px solid rgba(16,60,45,.06);color:var(--t1)}
+.cmp-table td:not(:first-child){text-align:right;font-family:'Courier New',monospace;font-weight:700}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table tr.cmp-best td{background:rgba(16,185,129,.07)}
+
+/* HISTORY */
+.hist-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.hist-item:last-child{border-bottom:none}
+.hist-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.hist-info{flex:1;min-width:0}
+.hist-type{font-size:18px;font-weight:700}
+.hist-detail{font-size:15px;color:var(--t2);margin-top:2px}
+.hist-money{font-size:19.5px;font-weight:800;font-family:'Courier New',monospace;flex-shrink:0;text-align:right}
+.hist-time{font-size:13.5px;color:var(--t3);margin-top:2px;text-align:right}
+
+/* BTN */
+.btn{display:block;width:100%;padding:12px;border-radius:9px;font-size:19.5px;font-weight:700;cursor:pointer;border:none;transition:opacity .2s,transform .1s;text-align:center;letter-spacing:.02em}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
+.btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--t2)}
+.btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#dc2626}
+.btn-sm{padding:7px 12px;font-size:16.5px;width:auto;display:inline-block}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- HEADER -->
+<header class="hd">
+  <div class="hd-logo">⚡</div>
+  <div class="hd-info">
+    <div class="hd-title">BẢNG TÍNH TIỀN ĐIỆN</div>
+    <div class="hd-sub">Điện lực Lộc Ninh · QĐ 1279/QĐ-BCT · 14/2025/QĐ-TTg</div>
+  </div>
+  <div class="hd-badge">2025–2026</div>
+</header>
+
+<!-- GROUP TABS -->
+<div class="group-tabs" id="groupTabs">
+  <button class="gtab active" data-color="#047857" onclick="switchGroup('sh',this)"><span class="gtab-dot" style="background:#10b981"></span>Sinh hoạt</button>
+  <button class="gtab" data-color="#1d4ed8" onclick="switchGroup('sx',this)"><span class="gtab-dot" style="background:#3b82f6"></span>Sản xuất</button>
+  <button class="gtab" data-color="#b45309" onclick="switchGroup('kd',this)"><span class="gtab-dot" style="background:#f59e0b"></span>Kinh doanh</button>
+  <button class="gtab" data-color="#6d28d9" onclick="switchGroup('hcsn',this)"><span class="gtab-dot" style="background:#8b5cf6"></span>HCSN</button>
+  <button class="gtab" data-color="#0e7490" onclick="switchGroup('bb',this)"><span class="gtab-dot" style="background:#06b6d4"></span>Bán buôn</button>
+  <button class="gtab" data-color="#15803d" onclick="switchGroup('ev',this)"><span class="gtab-dot" style="background:#22c55e"></span>Trạm sạc EV</button>
+</div>
+
+<div class="body-wrap">
+<div class="content">
+
+<!-- ══════════ PANEL: SINH HOẠT ══════════ -->
+<div class="panel active" id="p-sh">
+  <div class="info-box info-green">
+    <span class="info-ico">🏠</span>
+    <div><strong>Biểu giá bậc thang lũy tiến — Hiệu lực từ 10/05/2025</strong><br>Áp dụng QĐ 1279/QĐ-BCT (6 bậc) và QĐ 14/2025/QĐ-TTg (5 bậc từ 29/05/2025). Chưa bao gồm VAT 8%.</div>
+  </div>
+
+  <!-- Chọn biểu giá -->
+  <div class="card">
+    <div class="card-hd"><div class="card-title">📋 Chọn biểu giá áp dụng</div></div>
+    <div class="card-body">
+      <div class="chips" id="sh-bieu-chips">
+        <div class="chip active" onclick="setSHBieu('6bac',this)">6 bậc (đang áp dụng)</div>
+        <!-- TẠM ẨN: 5 bậc (QĐ 14/2025/QĐ-TTg) — bỏ comment dòng dưới khi cần dùng lại -->
+        <!-- <div class="chip" onclick="setSHBieu('5bac',this)">5 bậc (chưa áp dụng)</div> -->
+      </div>
+      <div id="sh-bieu-info" class="info-box info-blue" style="margin-bottom:0">
+        <span class="info-ico">ℹ️</span>
+        <div id="sh-bieu-desc">Biểu giá 5 bậc theo QĐ 14/2025/QĐ-TTg — Bậc rẻ nhất: 1.984 đ/kWh · Bậc cao nhất: 3.967 đ/kWh</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nhập kWh -->
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Nhập sản lượng tiêu thụ</div></div>
+    <div class="card-body">
+      <div class="fg">
+        <label class="lbl">Số kWh tiêu thụ trong tháng</label>
+        <input type="number" class="inp" id="sh-kwh" value="200" inputmode="numeric" oninput="calcSH()">
+        <div class="slider-wrap">
+          <input type="range" class="slider" id="sh-slider" min="0" max="800" value="200" oninput="document.getElementById('sh-kwh').value=this.value;calcSH()">
+          <div class="slider-labels"><span>0</span><span>200</span><span>400</span><span>600</span><span>800+</span></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="lbl">Tháng tính hóa đơn</label>
+        <div class="inp-row">
+          <select class="sel" id="sh-thang" onchange="onChangeThangSH()">
+            <option value="1">Tháng 1</option>
+            <option value="2">Tháng 2</option>
+            <option value="3">Tháng 3</option>
+            <option value="4">Tháng 4</option>
+            <option value="5">Tháng 5</option>
+            <option value="6">Tháng 6</option>
+            <option value="7">Tháng 7</option>
+            <option value="8">Tháng 8</option>
+            <option value="9">Tháng 9</option>
+            <option value="10">Tháng 10</option>
+            <option value="11">Tháng 11</option>
+            <option value="12">Tháng 12</option>
+          </select>
+          <input type="number" class="inp" id="sh-nam" value="2026" min="2000" max="2100" inputmode="numeric" onchange="onChangeThangSH()">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="lbl">Số ngày tính hóa đơn (kỳ ghi chỉ số)</label>
+        <input type="number" class="inp" id="sh-ngay" value="30" min="1" max="31" inputmode="numeric" oninput="calcSH()">
+        <div class="inp-note" id="sh-ngay-note">Mặc định = số ngày thực tế của tháng đã chọn (theo cách tính EVN). Khi tháo công tơ thanh lý, thay/dời công tơ giữa kỳ... có thể nhập số ngày ít hơn, nhưng không được vượt quá số ngày của tháng.</div>
+      </div>
+      <div class="fg">
+        <label class="lbl">Số hộ dùng chung công tơ</label>
+        <select class="sel" id="sh-ho" onchange="calcSH()">
+          <option value="1">1 hộ (riêng)</option>
+          <option value="2">2 hộ</option>
+          <option value="3">3 hộ</option>
+          <option value="4">4 hộ</option>
+          <option value="5">5 hộ</option>
+        </select>
+        <div class="inp-note">Khi dùng chung, tổng kWh chia đều cho số hộ, mỗi hộ tính bậc thang riêng</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kết quả SH -->
+  <div id="sh-result"></div>
+</div>
+
+<!-- ══════════ PANEL: SẢN XUẤT ══════════ -->
+<div class="panel" id="p-sx">
+  <div class="info-box info-blue">
+    <span class="info-ico">🏭</span>
+    <div><strong>Giá bán lẻ điện sản xuất — QĐ 1279/QĐ-BCT (10/05/2025)</strong><br>Phân theo cấp điện áp × khung giờ (Bình thường / Thấp điểm / Cao điểm). Chưa VAT 8%.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Cấp điện áp</div></div>
+    <div class="card-body">
+      <div class="chips" id="sx-cap-chips">
+        <div class="chip active" onclick="setSXCap('duoi6kv',this)">&lt; 6 kV</div>
+        <div class="chip" onclick="setSXCap('6-22kv',this)">6–22 kV</div>
+        <div class="chip" onclick="setSXCap('22-110kv',this)">22–110 kV</div>
+        <div class="chip" onclick="setSXCap('110kv',this)">≥ 110 kV</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">🕐 Phân kWh theo khung giờ</div></div>
+    <div class="card-body">
+      <div class="chips" id="sx-mode-chips">
+        <div class="chip active" data-val="khung-gio" onclick="setSXMode(this)">Phân theo khung giờ</div>
+        <div class="chip" data-val="binh-thuong" onclick="setSXMode(this)">Khung giờ bình thường</div>
+      </div>
+      <div class="khung-gio" id="sx-kg-display"></div>
+      <div id="sx-inputs-khunggio" style="margin-top:14px">
+        <div class="fg">
+          <label class="lbl">kWh giờ bình thường</label>
+          <input type="number" class="inp" id="sx-bt" value="500" inputmode="numeric" oninput="calcSX()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ thấp điểm</label>
+          <input type="number" class="inp" id="sx-td" value="200" inputmode="numeric" oninput="calcSX()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ cao điểm</label>
+          <input type="number" class="inp" id="sx-cd" value="100" inputmode="numeric" oninput="calcSX()">
+        </div>
+      </div>
+      <div id="sx-inputs-binhthuong" style="margin-top:14px;display:none">
+        <div class="fg">
+          <label class="lbl">Tổng kWh (tính theo giá giờ bình thường)</label>
+          <input type="number" class="inp" id="sx-bt-only" value="500" inputmode="numeric" oninput="calcSX()">
+          <div class="inp-note">Áp dụng khi công tơ không tách giờ (chỉ 1 giá) hoặc khách hàng chỉ dùng điện trong khung giờ bình thường — toàn bộ sản lượng nhân với đơn giá giờ bình thường.</div>
+        </div>
+      </div>
+      <div class="info-box info-amber" style="margin-bottom:0;margin-top:8px">
+        <span class="info-ico">⏰</span>
+        <div><strong>Giờ cao điểm:</strong> 9h30–11h30 & 17h–20h (thứ 2–6)<br><strong>Giờ thấp điểm:</strong> 22h–4h (hàng ngày)<br><strong>Giờ bình thường:</strong> Còn lại</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sx-result"></div>
+</div>
+
+<!-- ══════════ PANEL: KINH DOANH ══════════ -->
+<div class="panel" id="p-kd">
+  <div class="info-box info-amber">
+    <span class="info-ico">🏪</span>
+    <div><strong>Giá bán lẻ điện kinh doanh — QĐ 1279/QĐ-BCT (10/05/2025)</strong><br>Phân theo cấp điện áp × khung giờ. Giá cao nhất trong các nhóm khách hàng. Chưa VAT 8%.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Cấp điện áp</div></div>
+    <div class="card-body">
+      <div class="chips" id="kd-cap-chips">
+        <div class="chip active" onclick="setKDCap('duoi6kv',this)">&lt; 6 kV</div>
+        <div class="chip" onclick="setKDCap('6-22kv',this)">6–22 kV</div>
+        <div class="chip" onclick="setKDCap('22kv',this)">≥ 22 kV</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">🕐 Phân kWh theo khung giờ</div></div>
+    <div class="card-body">
+      <div class="chips" id="kd-mode-chips">
+        <div class="chip active" data-val="khung-gio" onclick="setKDMode(this)">Phân theo khung giờ</div>
+        <div class="chip" data-val="binh-thuong" onclick="setKDMode(this)">Khung giờ bình thường</div>
+      </div>
+      <div class="khung-gio" id="kd-kg-display"></div>
+      <div id="kd-inputs-khunggio" style="margin-top:14px">
+        <div class="fg">
+          <label class="lbl">kWh giờ bình thường</label>
+          <input type="number" class="inp" id="kd-bt" value="300" inputmode="numeric" oninput="calcKD()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ thấp điểm</label>
+          <input type="number" class="inp" id="kd-td" value="100" inputmode="numeric" oninput="calcKD()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ cao điểm</label>
+          <input type="number" class="inp" id="kd-cd" value="100" inputmode="numeric" oninput="calcKD()">
+        </div>
+      </div>
+      <div id="kd-inputs-binhthuong" style="margin-top:14px;display:none">
+        <div class="fg">
+          <label class="lbl">Tổng kWh (tính theo giá giờ bình thường)</label>
+          <input type="number" class="inp" id="kd-bt-only" value="300" inputmode="numeric" oninput="calcKD()">
+          <div class="inp-note">Áp dụng khi công tơ không tách giờ (chỉ 1 giá) hoặc khách hàng chỉ dùng điện trong khung giờ bình thường — toàn bộ sản lượng nhân với đơn giá giờ bình thường.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kd-result"></div>
+</div>
+
+<!-- ══════════ PANEL: HÀNH CHÍNH SỰ NGHIỆP ══════════ -->
+<div class="panel" id="p-hcsn">
+  <div class="info-box info-blue" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.25);color:#6d28d9">
+    <span class="info-ico">🏛️</span>
+    <div><strong>Giá bán lẻ điện khối HCSN — QĐ 1279/QĐ-BCT (10/05/2025)</strong><br>Giá cố định theo cấp điện áp, không phân khung giờ. Chưa VAT 8%.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">🏥 Loại đơn vị HCSN</div></div>
+    <div class="card-body">
+      <div class="chips" id="hcsn-chips">
+        <div class="chip active" onclick="setHCSN('bv',this)">BV/Trường/Nhà trẻ</div>
+        <div class="chip" onclick="setHCSN('cs',this)">Chiếu sáng công cộng / HCSN</div>
+      </div>
+      <div class="info-box info-blue" style="margin-bottom:0;margin-top:8px">
+        <span class="info-ico">📌</span>
+        <div id="hcsn-desc">Bệnh viện, nhà trẻ, mẫu giáo, trường phổ thông — Giá theo cấp điện áp (1.940 / 2.072 đ/kWh)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Cấp điện áp</div></div>
+    <div class="card-body">
+      <div class="chips" id="hcsn-cap-chips">
+        <div class="chip" onclick="setHCSNCap('duoi6kv',this)">&lt; 6 kV</div>
+        <div class="chip active" onclick="setHCSNCap('tu6kv',this)">≥ 6 kV</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Nhập sản lượng kWh</div></div>
+    <div class="card-body">
+      <div class="fg">
+        <label class="lbl">Tổng kWh trong tháng</label>
+        <input type="number" class="inp" id="hcsn-kwh" value="500" inputmode="numeric" oninput="calcHCSN()">
+        <div class="slider-wrap">
+          <input type="range" class="slider" id="hcsn-slider" min="0" max="2000" value="500" oninput="document.getElementById('hcsn-kwh').value=this.value;calcHCSN()">
+          <div class="slider-labels"><span>0</span><span>500</span><span>1.000</span><span>1.500</span><span>2.000+</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hcsn-result"></div>
+</div>
+
+<!-- ══════════ PANEL: BÁN BUÔN ══════════ -->
+<div class="panel" id="p-bb">
+  <div class="info-box info-blue" style="background:rgba(6,182,212,.09);border-color:rgba(6,182,212,.22);color:#0e7490">
+    <span class="info-ico">🏘️</span>
+    <div><strong>Giá bán buôn điện — QĐ 1279/QĐ-BCT (10/05/2025)</strong><br>Áp dụng cho khu vực nông thôn, khu tập thể, cụm dân cư. Chưa VAT 8%.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">📋 Loại bán buôn</div></div>
+    <div class="card-body">
+      <div class="chips" id="bb-chips">
+        <div class="chip active" onclick="setBB('nt-sh',this)">Nông thôn — SH bậc thang</div>
+        <div class="chip" onclick="setBB('nt-kd',this)">Nông thôn — Mục đích khác</div>
+        <div class="chip" onclick="setBB('tp-sh-ban',this)">Tập thể TP/TX — SH (TBA bên bán)</div>
+        <div class="chip" onclick="setBB('tp-sh-mua',this)">Tập thể TP/TX — SH (TBA bên mua)</div>
+        <div class="chip" onclick="setBB('tp-kd',this)">Tập thể TP/TX — Mục đích khác</div>
+        <div class="chip" onclick="setBB('tt-sh-ban',this)">Tập thể Thị trấn/Huyện lỵ — SH (TBA bên bán)</div>
+        <div class="chip" onclick="setBB('tt-sh-mua',this)">Tập thể Thị trấn/Huyện lỵ — SH (TBA bên mua)</div>
+        <div class="chip" onclick="setBB('tt-kd',this)">Tập thể Thị trấn/Huyện lỵ — Mục đích khác</div>
+        <div class="chip" onclick="setBB('th-sh',this)">Tổ hợp TM-DV-SH — SH bậc thang</div>
+        <div class="chip" onclick="setBB('th-kd',this)">Tổ hợp TM-DV-SH — Mục đích khác (khung giờ)</div>
+        <div class="chip" onclick="setBB('cho',this)">Chợ</div>
+      </div>
+      <div class="info-box info-amber" style="margin-bottom:0;margin-top:8px">
+        <span class="info-ico">📌</span>
+        <div id="bb-desc">Bán buôn SH nông thôn — 6 bậc thang từ 1.658 đ đến 2.744 đ/kWh</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Nhập sản lượng kWh</div></div>
+    <div class="card-body">
+      <div id="bb-inputs-thuong">
+        <div class="fg">
+          <label class="lbl">Tổng kWh</label>
+          <input type="number" class="inp" id="bb-kwh" value="200" inputmode="numeric" oninput="calcBB()">
+          <div class="slider-wrap">
+            <input type="range" class="slider" id="bb-slider" min="0" max="600" value="200" oninput="document.getElementById('bb-kwh').value=this.value;calcBB()">
+            <div class="slider-labels"><span>0</span><span>150</span><span>300</span><span>450</span><span>600+</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="bb-inputs-khunggio" style="display:none">
+        <div class="fg">
+          <label class="lbl">kWh giờ bình thường</label>
+          <input type="number" class="inp" id="bb-bt" value="300" inputmode="numeric" oninput="calcBB()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ thấp điểm</label>
+          <input type="number" class="inp" id="bb-td" value="100" inputmode="numeric" oninput="calcBB()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ cao điểm</label>
+          <input type="number" class="inp" id="bb-cd" value="100" inputmode="numeric" oninput="calcBB()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bb-result"></div>
+</div>
+
+<!-- ══════════ PANEL: TRẠM SẠC XE ĐIỆN (EV) ══════════ -->
+<div class="panel" id="p-ev">
+  <div class="info-box info-green" style="background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.22);color:#15803d">
+    <span class="info-ico">🔌</span>
+    <div><strong>Giá bán lẻ điện cho trạm/trụ sạc xe điện</strong><br>Nhóm khách hàng riêng cho hoạt động sạc xe điện (EV). ⚠️ <strong>Giá tạm/placeholder</strong> — cần đối chiếu và cập nhật theo văn bản hiện hành của EVN/Bộ Công Thương. Chưa VAT 8%.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">⚡ Cấp điện áp</div></div>
+    <div class="card-body">
+      <div class="chips" id="ev-cap-chips">
+        <div class="chip active" onclick="setEVCap('22kv',this)">≥ 22 kV</div>
+        <div class="chip" onclick="setEVCap('6-22kv',this)">6–22 kV</div>
+        <div class="chip" onclick="setEVCap('duoi6kv',this)">&lt; 6 kV</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">🕐 Phân kWh theo khung giờ</div></div>
+    <div class="card-body">
+      <div class="khung-gio" id="ev-kg-display"></div>
+      <div style="margin-top:14px">
+        <div class="fg">
+          <label class="lbl">kWh giờ bình thường</label>
+          <input type="number" class="inp" id="ev-bt" value="300" inputmode="numeric" oninput="calcEV()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ thấp điểm</label>
+          <input type="number" class="inp" id="ev-td" value="100" inputmode="numeric" oninput="calcEV()">
+        </div>
+        <div class="fg">
+          <label class="lbl">kWh giờ cao điểm</label>
+          <input type="number" class="inp" id="ev-cd" value="50" inputmode="numeric" oninput="calcEV()">
+        </div>
+      </div>
+      <div class="info-box info-amber" style="margin-bottom:0;margin-top:8px">
+        <span class="info-ico">✏️</span>
+        <div><strong>Giá tạm thời (placeholder)</strong> — vui lòng cập nhật đúng số liệu trong ô <code>EV_GIA</code> ở phần mã nguồn theo văn bản chính thức trước khi dùng để tính tiền thật.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ev-result"></div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /body-wrap -->
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="bnav-btn active" id="nb-calc" onclick="switchPage('calc',this)">
+    <span class="bnav-ico">⚡</span><span class="bnav-lbl">Tính tiền</span>
+  </button>
+  <button class="bnav-btn" id="nb-bieu" onclick="switchPage('bieu',this)">
+    <span class="bnav-ico">📊</span><span class="bnav-lbl">Biểu giá</span>
+  </button>
+  <button class="bnav-btn" id="nb-hist" onclick="switchPage('hist',this)">
+    <span class="bnav-ico">📋</span><span class="bnav-lbl">Lịch sử</span>
+  </button>
+</nav>
+
+<!-- OVERLAY PAGES (biểu giá & lịch sử) -->
+<div id="overlay-bieu" style="display:none;position:fixed;inset:0;z-index:200;background:var(--navy);overflow-y:auto;padding-bottom:calc(68px + var(--safe-b))">
+  <div style="position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+    <button onclick="closePage('bieu')" style="background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--t2);padding:6px 12px;font-size:18px;cursor:pointer">‹ Quay lại</button>
+    <div style="font-size:21px;font-weight:700">📊 Toàn bộ biểu giá điện</div>
+  </div>
+  <div style="padding:14px" id="bieu-content"></div>
+</div>
+
+<div id="overlay-hist" style="display:none;position:fixed;inset:0;z-index:200;background:var(--navy);overflow-y:auto;padding-bottom:calc(68px + var(--safe-b))">
+  <div style="position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="closePage('hist')" style="background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--t2);padding:6px 12px;font-size:18px;cursor:pointer">‹ Quay lại</button>
+      <div style="font-size:21px;font-weight:700">📋 Lịch sử tính tiền</div>
+    </div>
+    <button class="btn btn-danger btn-sm" id="btn-clear-hist" data-confirm="0" onclick="clearHistory()">Xóa tất cả</button>
+  </div>
+  <div style="padding:14px" id="hist-content"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   BIỂU GIÁ ĐIỆN — QĐ 1279/QĐ-BCT + QĐ 14/2025/QĐ-TTg
+══════════════════════════════════════ */
+
+// SINH HOẠT
+const SH_5BAC=[{tu:0,den:100,gia:1984},{tu:100,den:200,gia:2380},{tu:200,den:400,gia:2998},{tu:400,den:700,gia:3571},{tu:700,den:Infinity,gia:3967}];
+const SH_6BAC=[{tu:0,den:50,gia:1984},{tu:50,den:100,gia:2050},{tu:100,den:200,gia:2380},{tu:200,den:300,gia:2998},{tu:300,den:400,gia:3350},{tu:400,den:Infinity,gia:3460}];
+const SH_TTT=2909; // công tơ thẻ trả trước
+const SH_BB_NTSH=[{tu:0,den:50,gia:1658},{tu:50,den:100,gia:1710},{tu:100,den:200,gia:1985},{tu:200,den:300,gia:2499},{tu:300,den:400,gia:2794},{tu:400,den:Infinity,gia:2744}];
+
+// SẢN XUẤT (đ/kWh, chưa VAT) — BT/TD/CĐ
+const SX_GIA={
+  '110kv': {bt:1811,td:1146,cd:3266},
+  '22-110kv':{bt:1833,td:1190,cd:3398},
+  '6-22kv': {bt:1899,td:1234,cd:3508},
+  'duoi6kv':{bt:1987,td:1300,cd:3640},
+};
+
+// KINH DOANH (đ/kWh, chưa VAT)
+const KD_GIA={
+  '22kv':   {bt:2887,td:1609,cd:5025},
+  '6-22kv': {bt:3108,td:1829,cd:5202},
+  'duoi6kv':{bt:3152,td:1918,cd:5422},
+};
+
+// HÀNH CHÍNH SỰ NGHIỆP (chỉ 2 cấp điện áp: >=6kV và <6kV theo đúng QĐ 1279)
+const HCSN_GIA={
+  'bv':{'tu6kv':1940,'duoi6kv':2072},   // Bệnh viện, nhà trẻ, mẫu giáo, trường phổ thông
+  'cs':{'tu6kv':2138,'duoi6kv':2226},   // Chiếu sáng công cộng; đơn vị hành chính sự nghiệp
+};
+
+// BÁN BUÔN (đầy đủ theo Phụ lục QĐ 1279/QĐ-BCT, mục 5-7 và 9; mục 8 khu/cụm công nghiệp không áp dụng cho Điện lực Lộc Ninh nên chưa đưa vào)
+const BB_GIA={
+  'nt-sh':[{tu:0,den:50,gia:1658},{tu:50,den:100,gia:1724},{tu:100,den:200,gia:1876},{tu:200,den:300,gia:2327},{tu:300,den:400,gia:2635},{tu:400,den:Infinity,gia:2744}],
+  'nt-kd':1735,
+  'tp-sh-ban':[{tu:0,den:50,gia:1853},{tu:50,den:100,gia:1919},{tu:100,den:200,gia:2172},{tu:200,den:300,gia:2750},{tu:300,den:400,gia:3102},{tu:400,den:Infinity,gia:3206}],
+  'tp-sh-mua':[{tu:0,den:50,gia:1826},{tu:50,den:100,gia:1892},{tu:100,den:200,gia:2109},{tu:200,den:300,gia:2667},{tu:300,den:400,gia:2999},{tu:400,den:Infinity,gia:3134}],
+  'tp-kd':1750,
+  'tt-sh-ban':[{tu:0,den:50,gia:1790},{tu:50,den:100,gia:1856},{tu:100,den:200,gia:2062},{tu:200,den:300,gia:2611},{tu:300,den:400,gia:2937},{tu:400,den:Infinity,gia:3035}],
+  'tt-sh-mua':[{tu:0,den:50,gia:1762},{tu:50,den:100,gia:1828},{tu:100,den:200,gia:2017},{tu:200,den:300,gia:2503},{tu:300,den:400,gia:2834},{tu:400,den:Infinity,gia:2929}],
+  'tt-kd':1750,
+  'th-sh':[{tu:0,den:50,gia:1947},{tu:50,den:100,gia:2011},{tu:100,den:200,gia:2334},{tu:200,den:300,gia:2941},{tu:300,den:400,gia:3286},{tu:400,den:Infinity,gia:3393}],
+  'th-kd':{bt:2989,td:1818,cd:5140},
+  'cho':2818,
+};
+
+// TRẠM SẠC XE ĐIỆN (EV) — ⚠️ GIÁ TẠM/PLACEHOLDER, CẦN XÁC NHẬN LẠI THEO VĂN BẢN CHÍNH THỨC
+// TODO: thay các số dưới đây bằng đơn giá chính thức áp dụng cho trạm/trụ sạc xe điện
+const EV_GIA={
+  '22kv':   {bt:2500,td:1600,cd:4200},
+  '6-22kv': {bt:2600,td:1600,cd:4400},
+  'duoi6kv':{bt:2700,td:1600,cd:4600},
+};
+
+/* ══════════ STATE ══════════ */
+let shBieu='6bac', sxCap='duoi6kv', kdCap='duoi6kv', hcsnType='bv', hcsnCap='tu6kv', bbType='nt-sh', evCap='22kv';
+let history=JSON.parse(localStorage.getItem('dlln_dien_hist')||'[]');
+const VAT=1.08;
+
+/* ══════════ UTILITIES ══════════ */
+const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+const colors=['#22c55e','#84cc16','#f59e0b','#f97316','#ef4444','#a855f7'];
+function showToast(m,d=2400){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),d)}
+function saveHistory(type,kwh,tong,detail){history.unshift({type,kwh,tong,detail,time:new Date().toLocaleString('vi-VN')});if(history.length>50)history.pop();localStorage.setItem('dlln_dien_hist',JSON.stringify(history))}
+
+/* ══════════ BẬC THANG CALC ══════════ */
+function calcBacThang(kwh,bacs){
+  let tong=0,breakdown=[],remaining=kwh;
+  for(let i=0;i<bacs.length;i++){
+    const b=bacs[i];
+    const limit=b.den===Infinity?remaining:(b.den-b.tu);
+    const used=Math.min(remaining,limit);
+    breakdown.push({so:i+1,used,gia:b.gia,money:used*b.gia,color:colors[i]||'#94a3b8'});
+    tong+=used*b.gia;
+    remaining-=used;
+    if(remaining<=0)break;
+  }
+  return{tong,breakdown};
+}
+
+/* ══════════ RESULT HTML ══════════ */
+function renderResult(tong,breakdown,type,extraInfo,kwh,khungGio){
+  extraInfo=extraInfo||''; kwh=kwh||0; khungGio=khungGio||null;
+  var total=Math.round(tong*VAT);
+  var isBac=breakdown&&breakdown.length>0;
+  var h='<div class="result-box">'+
+    '<div class="result-top">'+
+      '<div class="result-lbl">Tiền điện phải trả (đã gồm VAT 8%)</div>'+
+      '<div class="result-main">'+fmt(total)+'<span class="result-unit">đồng</span></div>'+
+      '<div class="result-vat">Trước VAT: '+fmt(tong)+' đ · VAT: '+fmt(Math.round(tong*0.08))+' đ</div>'+
+    '</div>'+
+    '<div class="result-grid">'+
+      '<div class="result-mini"><div class="result-mini-lbl">Sản lượng</div><div class="result-mini-val">'+kwh+' kWh</div></div>'+
+      '<div class="result-mini"><div class="result-mini-lbl">Giá TB/kWh</div><div class="result-mini-val">'+(kwh>0?fmt(Math.round(tong/kwh)):0)+' đ</div></div>'+
+      '<div class="result-mini"><div class="result-mini-lbl">Tiền/ngày (÷30)</div><div class="result-mini-val">'+fmt(Math.round(total/30))+' đ</div></div>'+
+      '<div class="result-mini"><div class="result-mini-lbl">Loại KH</div><div class="result-mini-val" style="font-size:16.5px">'+type+'</div></div>'+
+    '</div>'+
+  '</div>';
+  if(isBac){
+    var rows=breakdown.map(function(b){
+      return '<div class="bd-row '+(b.used===0?'dimmed':'')+'">'+
+        '<div class="bd-num" style="background:'+b.color+'">'+b.so+'</div>'+
+        '<div class="bd-info"><div class="bd-kwh">'+b.used+' kWh x '+fmt(b.gia)+' d/kWh</div><div class="bd-calc">Bac '+b.so+'</div></div>'+
+        '<div class="bd-money" style="color:'+b.color+'">'+fmt(b.money)+' đ</div>'+
+      '</div>';
+    }).join('');
+    h+='<div class="card"><div class="card-hd"><div class="card-title">📊 Chi tiết từng bậc</div></div>'+
+      '<div class="card-body" style="padding:0"><div class="breakdown">'+rows+
+      '<div class="bd-row total-row">'+
+        '<div class="bd-num" style="background:var(--blue2)">Σ</div>'+
+        '<div class="bd-info"><div class="bd-kwh" style="color:#059669">Tổng trước VAT</div></div>'+
+        '<div class="bd-money" style="color:#059669">'+fmt(tong)+' đ</div>'+
+      '</div>'+
+      '<div class="bd-row" style="background:rgba(16,185,129,.08)">'+
+        '<div class="bd-num" style="background:var(--green)">✓</div>'+
+        '<div class="bd-info"><div class="bd-kwh" style="color:#059669;font-size:19.5px">Tổng phải trả (VAT 8%)</div></div>'+
+        '<div class="bd-money" style="color:#059669;font-size:21px">'+fmt(total)+' đ</div>'+
+      '</div></div></div></div>';
+  } else if(khungGio){
+    var kNames=['Giờ bình thường','Giờ thấp điểm','Giờ cao điểm'];
+    var kLabels=['BT','TD','CĐ'];
+    var kColors=['#10b981','#3b82f6','#ef4444'];
+    var kRows=khungGio.map(function(k,i){
+      return '<div class="bd-row">'+
+        '<div class="bd-num" style="background:'+kColors[i]+'">'+kLabels[i]+'</div>'+
+        '<div class="bd-info"><div class="bd-kwh">'+k.kwh+' kWh x '+fmt(k.gia)+' d/kWh</div><div class="bd-calc">'+kNames[i]+'</div></div>'+
+        '<div class="bd-money">'+fmt(k.money)+' đ</div>'+
+      '</div>';
+    }).join('');
+    h+='<div class="card"><div class="card-hd"><div class="card-title">⏰ Chi tiết theo khung giờ</div></div>'+
+      '<div class="card-body" style="padding:0"><div class="breakdown">'+kRows+
+      '<div class="bd-row total-row"><div class="bd-num" style="background:var(--blue2)">Σ</div><div class="bd-info"><div class="bd-kwh" style="color:#059669">Tổng trước VAT</div></div><div class="bd-money" style="color:#059669">'+fmt(tong)+' đ</div></div>'+
+      '<div class="bd-row" style="background:rgba(16,185,129,.08)"><div class="bd-num" style="background:var(--green)">✓</div><div class="bd-info"><div class="bd-kwh" style="color:#059669;font-size:19.5px">Tổng phải trả (VAT 8%)</div></div><div class="bd-money" style="color:#059669;font-size:21px">'+fmt(total)+' đ</div></div>'+
+      '</div></div></div>';
+  }
+  h+=extraInfo+'<button class="btn btn-ghost" style="margin-top:0;margin-bottom:12px" onclick="saveCurrent()">💾 Lưu vào lịch sử</button>';
+  return h;
+}
+
+/* ══════════ SINH HOẠT ══════════ */
+let shLastResult=null;
+function setSHBieu(v,btn){
+  shBieu=v;
+  document.querySelectorAll('#sh-bieu-chips .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  const descs={'5bac':'Biểu giá 5 bậc theo QĐ 14/2025/QĐ-TTg (từ 29/05/2025) — Bậc 1: 1.984 đ · Bậc 5: 3.967 đ/kWh','6bac':'Biểu giá 6 bậc theo QĐ 1279/QĐ-BCT (10/05–28/05/2025) — Bậc 1: 1.984 đ · Bậc 6: 3.460 đ/kWh'};
+  document.getElementById('sh-bieu-desc').textContent=descs[v];
+  calcSH();
+}
+function calcBacThangChiaHo(kwh,bacs,ho){
+  if(ho<=1){return calcBacThang(kwh,bacs);}
+  let t=0,bds=null;
+  const phanBo=Math.floor(kwh/ho);
+  const du=kwh-phanBo*ho; // phần dư (nếu chia không hết) tính riêng vào 1 hộ đầu
+  for(let h=0;h<ho;h++){
+    const kwhHo=phanBo+(h===0?du:0);
+    const r=calcBacThang(kwhHo,bacs);
+    t+=r.tong;
+    if(h===0)bds=r.breakdown;
+  }
+  return{tong:t,breakdown:bds};
+}
+// Quy đổi định mức từng bậc theo tỷ lệ số ngày sử dụng thực tế / số ngày của tháng tính hóa đơn (đúng cách EVN áp dụng)
+function scaleBacThangTheoNgay(bacs,soNgay,soNgayGoc){
+  const heso=soNgay/soNgayGoc;
+  if(Math.abs(heso-1)<1e-9)return bacs;
+  let prevDen=0;
+  return bacs.map(b=>{
+    const tu=prevDen;
+    const den=b.den===Infinity?Infinity:Math.round(b.den*heso);
+    prevDen=den;
+    return{tu,den,gia:b.gia};
+  });
+}
+function soNgayCuaThang(thang,nam){
+  return new Date(nam,thang,0).getDate(); // số ngày dương lịch thực tế của tháng (28-31)
+}
+function onChangeThangSH(){
+  const thang=parseInt(document.getElementById('sh-thang').value)||1;
+  const nam=parseInt(document.getElementById('sh-nam').value)||2026;
+  const soNgayToiDa=soNgayCuaThang(thang,nam);
+  document.getElementById('sh-ngay').value=soNgayToiDa;
+  document.getElementById('sh-ngay').max=soNgayToiDa;
+  calcSH();
+}
+function calcSH(){
+  const kwh=parseInt(document.getElementById('sh-kwh').value)||0;
+  document.getElementById('sh-slider').value=Math.min(kwh,800);
+  const ho=parseInt(document.getElementById('sh-ho').value)||1;
+  const thang=parseInt(document.getElementById('sh-thang').value)||1;
+  const nam=parseInt(document.getElementById('sh-nam').value)||2026;
+  const soNgayToiDa=soNgayCuaThang(thang,nam);
+  const soNgayNhap=parseInt(document.getElementById('sh-ngay').value);
+
+  if(isNaN(soNgayNhap)||soNgayNhap<1||soNgayNhap>soNgayToiDa){
+    document.getElementById('sh-result').innerHTML=
+      `<div class="info-box info-red"><span class="info-ico">⛔</span><div><strong>Số ngày không hợp lệ.</strong> Tháng ${thang}/${nam} chỉ có tối đa <strong>${soNgayToiDa} ngày</strong> theo cách tính EVN. Vui lòng nhập số ngày từ 1 đến ${soNgayToiDa}.</div></div>`;
+    shLastResult=null;
+    return;
+  }
+  const soNgay=soNgayNhap;
+  const ghiChuNgay=soNgay!==soNgayToiDa?`<div class="info-box info-amber" style="margin-bottom:0"><span class="info-ico">📅</span><div>Kỳ hóa đơn <strong>${soNgay}/${soNgayToiDa} ngày</strong> của tháng ${thang}/${nam} — định mức từng bậc đã được quy đổi theo tỷ lệ tương ứng.</div></div>`:'';
+  let tong=0,html='',breakdown=[];
+  if(shBieu==='5bac'){
+    const bacs=scaleBacThangTheoNgay(SH_5BAC,soNgay,soNgayToiDa);
+    const r=calcBacThangChiaHo(kwh,bacs,ho);tong=r.tong;breakdown=r.breakdown;
+    html=renderResult(tong,breakdown,'Sinh hoạt 5 bậc'+(ho>1?' ('+ho+' hộ)':''),ghiChuNgay,kwh);
+  }else if(shBieu==='6bac'){
+    const bacs=scaleBacThangTheoNgay(SH_6BAC,soNgay,soNgayToiDa);
+    const r=calcBacThangChiaHo(kwh,bacs,ho);tong=r.tong;breakdown=r.breakdown;
+    html=renderResult(tong,breakdown,'Sinh hoạt 6 bậc'+(ho>1?' ('+ho+' hộ)':''),ghiChuNgay,kwh);
+  }
+  document.getElementById('sh-result').innerHTML=html;
+  shLastResult={type:'Sinh hoạt',kwh,tong,detail:shBieu+(ho>1?'/'+ho+'ho':'')+(soNgay!==soNgayToiDa?'/'+soNgay+'ngay':'')};
+}
+
+/* ══════════ SẢN XUẤT ══════════ */
+let sxLastResult=null;
+function setSXCap(v,btn){sxCap=v;document.querySelectorAll('#sx-cap-chips .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderSXKG();calcSX();}
+function renderSXKG(){
+  const g=SX_GIA[sxCap];
+  const caps={'110kv':'≥ 110 kV','22-110kv':'22–110 kV','6-22kv':'6–22 kV','duoi6kv':'< 6 kV'};
+  document.getElementById('sx-kg-display').innerHTML=`
+  <div class="kg-item"><div class="kg-ico">🟢</div><div class="kg-name">Bình thường</div><div class="kg-price">${fmt(g.bt)} đ</div><div class="kg-time">4h–9h30, 11h30–17h, 20h–22h</div></div>
+  <div class="kg-item"><div class="kg-ico">🔵</div><div class="kg-name">Thấp điểm</div><div class="kg-price">${fmt(g.td)} đ</div><div class="kg-time">22h–4h (hàng ngày)</div></div>
+  <div class="kg-item"><div class="kg-ico">🔴</div><div class="kg-name">Cao điểm</div><div class="kg-price">${fmt(g.cd)} đ</div><div class="kg-time">9h30–11h30 & 17h–20h (T2–T6)</div></div>`;
+}
+function setSXMode(btn){
+  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  const mode=btn.dataset.val;
+  document.getElementById('sx-inputs-khunggio').style.display=mode==='khung-gio'?'':'none';
+  document.getElementById('sx-inputs-binhthuong').style.display=mode==='binh-thuong'?'':'none';
+  calcSX();
+}
+function calcSX(){
+  const g=SX_GIA[sxCap];
+  const mode=document.querySelector('#sx-mode-chips .chip.active').dataset.val;
+  if(mode==='binh-thuong'){
+    const kwh=parseInt(document.getElementById('sx-bt-only').value)||0;
+    const tong=kwh*g.bt;
+    document.getElementById('sx-result').innerHTML=renderResult(tong,null,'Sản xuất ('+sxCap+') — giờ bình thường',
+      `<div class="info-box info-blue"><span class="info-ico">ℹ️</span><div>Toàn bộ <strong>${kwh} kWh</strong> được tính theo đơn giá <strong>giờ bình thường (${fmt(g.bt)} đ/kWh)</strong> — dùng khi công tơ không tách 3 giá hoặc khách hàng chỉ sử dụng điện trong khung giờ bình thường.</div></div>`,kwh,null);
+    sxLastResult={type:'Sản xuất',kwh,tong,detail:sxCap+'/binhthuong'};
+    return;
+  }
+  const bt=parseInt(document.getElementById('sx-bt').value)||0;
+  const td=parseInt(document.getElementById('sx-td').value)||0;
+  const cd=parseInt(document.getElementById('sx-cd').value)||0;
+  const kwh=bt+td+cd;
+  const mbt=bt*g.bt,mtd=td*g.td,mcd=cd*g.cd;
+  const tong=mbt+mtd+mcd;
+  const kg=[{kwh:bt,gia:g.bt,money:mbt},{kwh:td,gia:g.td,money:mtd},{kwh:cd,gia:g.cd,money:mcd}];
+  document.getElementById('sx-result').innerHTML=renderResult(tong,null,'Sản xuất ('+sxCap+')',
+    `<div class="info-box info-blue"><span class="info-ico">💡</span><div>Mẹo tiết kiệm: Dịch chuyển phụ tải sang <strong>giờ thấp điểm (1.146 đ)</strong> — rẻ hơn giờ cao điểm gần <strong>3,3 lần</strong>. Hiệu quả nhất với lò điện, máy nén khí, bơm nước.</div></div>`,kwh,kg);
+  sxLastResult={type:'Sản xuất',kwh,tong,detail:sxCap};
+}
+
+/* ══════════ KINH DOANH ══════════ */
+let kdLastResult=null;
+function setKDCap(v,btn){kdCap=v;document.querySelectorAll('#kd-cap-chips .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderKDKG();calcKD();}
+function renderKDKG(){
+  const g=KD_GIA[kdCap];
+  document.getElementById('kd-kg-display').innerHTML=`
+  <div class="kg-item"><div class="kg-ico">🟢</div><div class="kg-name">Bình thường</div><div class="kg-price">${fmt(g.bt)} đ</div><div class="kg-time">Các giờ còn lại</div></div>
+  <div class="kg-item"><div class="kg-ico">🔵</div><div class="kg-name">Thấp điểm</div><div class="kg-price">${fmt(g.td)} đ</div><div class="kg-time">22h–4h hàng ngày</div></div>
+  <div class="kg-item"><div class="kg-ico">🔴</div><div class="kg-name">Cao điểm</div><div class="kg-price">${fmt(g.cd)} đ</div><div class="kg-time">9h30–11h30 & 17h–20h (T2–T6)</div></div>`;
+}
+function setKDMode(btn){
+  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  const mode=btn.dataset.val;
+  document.getElementById('kd-inputs-khunggio').style.display=mode==='khung-gio'?'':'none';
+  document.getElementById('kd-inputs-binhthuong').style.display=mode==='binh-thuong'?'':'none';
+  calcKD();
+}
+function calcKD(){
+  const g=KD_GIA[kdCap];
+  const mode=document.querySelector('#kd-mode-chips .chip.active').dataset.val;
+  if(mode==='binh-thuong'){
+    const kwh=parseInt(document.getElementById('kd-bt-only').value)||0;
+    const tong=kwh*g.bt;
+    document.getElementById('kd-result').innerHTML=renderResult(tong,null,'Kinh doanh ('+kdCap+') — giờ bình thường',
+      `<div class="info-box info-blue"><span class="info-ico">ℹ️</span><div>Toàn bộ <strong>${kwh} kWh</strong> được tính theo đơn giá <strong>giờ bình thường (${fmt(g.bt)} đ/kWh)</strong> — dùng khi công tơ không tách 3 giá hoặc khách hàng chỉ sử dụng điện trong khung giờ bình thường.</div></div>`,kwh,null);
+    kdLastResult={type:'Kinh doanh',kwh,tong,detail:kdCap+'/binhthuong'};
+    return;
+  }
+  const bt=parseInt(document.getElementById('kd-bt').value)||0;
+  const td=parseInt(document.getElementById('kd-td').value)||0;
+  const cd=parseInt(document.getElementById('kd-cd').value)||0;
+  const kwh=bt+td+cd;
+  const mbt=bt*g.bt,mtd=td*g.td,mcd=cd*g.cd;
+  const tong=mbt+mtd+mcd;
+  const kg=[{kwh:bt,gia:g.bt,money:mbt},{kwh:td,gia:g.td,money:mtd},{kwh:cd,gia:g.cd,money:mcd}];
+  document.getElementById('kd-result').innerHTML=renderResult(tong,null,'Kinh doanh ('+kdCap+')',
+    `<div class="info-box info-amber"><span class="info-ico">⚠️</span><div>Giờ cao điểm <strong>${fmt(g.cd)} đ/kWh</strong> — cao nhất trong biểu giá điện. Hạn chế vận hành thiết bị công suất lớn 9h30–11h30 & 17h–20h.</div></div>`,kwh,kg);
+  kdLastResult={type:'Kinh doanh',kwh,tong,detail:kdCap};
+}
+
+/* ══════════ HCSN ══════════ */
+let hcsnLastResult=null;
+const hcsnDescs={bv:'Bệnh viện, nhà trẻ, mẫu giáo, trường phổ thông — ≥6kV: 1.940 đ · <6kV: 2.072 đ/kWh',cs:'Chiếu sáng công cộng; đơn vị hành chính sự nghiệp — ≥6kV: 2.138 đ · <6kV: 2.226 đ/kWh'};
+function setHCSN(v,btn){hcsnType=v;document.querySelectorAll('#hcsn-chips .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');document.getElementById('hcsn-desc').textContent=hcsnDescs[v];calcHCSN();}
+function setHCSNCap(v,btn){hcsnCap=v;document.querySelectorAll('#hcsn-cap-chips .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');calcHCSN();}
+function calcHCSN(){
+  const kwh=parseInt(document.getElementById('hcsn-kwh').value)||0;
+  document.getElementById('hcsn-slider').value=Math.min(kwh,2000);
+  const gia=HCSN_GIA[hcsnType][hcsnCap];
+  const tong=kwh*gia;
+  const typeNames={bv:'BV/Trường/Nhà trẻ',cs:'CSCC/HCSN'};
+  const capNames={'tu6kv':'≥6kV','duoi6kv':'<6kV'};
+  document.getElementById('hcsn-result').innerHTML=renderResult(tong,null,`${typeNames[hcsnType]} (${capNames[hcsnCap]}) — ${fmt(gia)} đ/kWh`,'',kwh,null);
+  hcsnLastResult={type:'HCSN',kwh,tong,detail:`${hcsnType}/${hcsnCap}`};
+}
+
+/* ══════════ BÁN BUÔN ══════════ */
+let bbLastResult=null;
+const bbDescs={
+  'nt-sh':'Bán buôn SH nông thôn — 6 bậc thang từ 1.658 đến 2.744 đ/kWh',
+  'nt-kd':'Bán buôn mục đích khác nông thôn — Giá cố định 1.735 đ/kWh',
+  'tp-sh-ban':'Tập thể TP/TX, TBA do Bên bán điện đầu tư — 6 bậc thang từ 1.853 đến 3.206 đ/kWh',
+  'tp-sh-mua':'Tập thể TP/TX, TBA do Bên mua điện đầu tư — 6 bậc thang từ 1.826 đến 3.134 đ/kWh',
+  'tp-kd':'Tập thể TP/TX, mục đích khác — Giá cố định 1.750 đ/kWh',
+  'tt-sh-ban':'Tập thể Thị trấn/Huyện lỵ, TBA do Bên bán điện đầu tư — 6 bậc thang từ 1.790 đến 3.035 đ/kWh',
+  'tt-sh-mua':'Tập thể Thị trấn/Huyện lỵ, TBA do Bên mua điện đầu tư — 6 bậc thang từ 1.762 đến 2.929 đ/kWh',
+  'tt-kd':'Tập thể Thị trấn/Huyện lỵ, mục đích khác — Giá cố định 1.750 đ/kWh',
+  'th-sh':'Tổ hợp thương mại-dịch vụ-sinh hoạt, SH — 6 bậc thang từ 1.947 đến 3.393 đ/kWh',
+  'th-kd':'Tổ hợp thương mại-dịch vụ-sinh hoạt, mục đích khác — theo khung giờ: BT 2.989 · TĐ 1.818 · CĐ 5.140 đ/kWh',
+  'cho':'Chợ — Giá cố định 2.818 đ/kWh',
+};
+function isBBKhungGio(v){const d=BB_GIA[v];return d&&typeof d==='object'&&!Array.isArray(d)&&('bt' in d);}
+function setBB(v,btn){
+  bbType=v;
+  document.querySelectorAll('#bb-chips .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('bb-desc').textContent=bbDescs[v];
+  const kg=isBBKhungGio(v);
+  document.getElementById('bb-inputs-thuong').style.display=kg?'none':'';
+  document.getElementById('bb-inputs-khunggio').style.display=kg?'':'none';
+  calcBB();
+}
+function calcBB(){
+  const data=BB_GIA[bbType];
+  let tong=0,breakdown=null,kwh=0,khungGio=null;
+  if(Array.isArray(data)){
+    kwh=parseInt(document.getElementById('bb-kwh').value)||0;
+    document.getElementById('bb-slider').value=Math.min(kwh,600);
+    const r=calcBacThang(kwh,data);tong=r.tong;breakdown=r.breakdown;
+  }else if(typeof data==='object'){
+    const bt=parseInt(document.getElementById('bb-bt').value)||0;
+    const td=parseInt(document.getElementById('bb-td').value)||0;
+    const cd=parseInt(document.getElementById('bb-cd').value)||0;
+    kwh=bt+td+cd;
+    const mbt=bt*data.bt,mtd=td*data.td,mcd=cd*data.cd;
+    tong=mbt+mtd+mcd;
+    khungGio=[{kwh:bt,gia:data.bt,money:mbt},{kwh:td,gia:data.td,money:mtd},{kwh:cd,gia:data.cd,money:mcd}];
+  }else{
+    kwh=parseInt(document.getElementById('bb-kwh').value)||0;
+    document.getElementById('bb-slider').value=Math.min(kwh,600);
+    tong=kwh*data;
+  }
+  document.getElementById('bb-result').innerHTML=renderResult(tong,breakdown,'Bán buôn ('+bbType+')','',kwh,khungGio);
+  bbLastResult={type:'Bán buôn',kwh,tong,detail:bbType};
+}
+
+/* ══════════ TRẠM SẠC EV ══════════ */
+let evLastResult=null;
+function setEVCap(v,btn){evCap=v;document.querySelectorAll('#ev-cap-chips .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderEVKG();calcEV();}
+function renderEVKG(){
+  const g=EV_GIA[evCap];
+  document.getElementById('ev-kg-display').innerHTML=`
+  <div class="kg-item"><div class="kg-ico">🟢</div><div class="kg-name">Bình thường</div><div class="kg-price">${fmt(g.bt)} đ</div><div class="kg-time">Các giờ còn lại</div></div>
+  <div class="kg-item"><div class="kg-ico">🔵</div><div class="kg-name">Thấp điểm</div><div class="kg-price">${fmt(g.td)} đ</div><div class="kg-time">22h–4h hàng ngày</div></div>
+  <div class="kg-item"><div class="kg-ico">🔴</div><div class="kg-name">Cao điểm</div><div class="kg-price">${fmt(g.cd)} đ</div><div class="kg-time">9h30–11h30 & 17h–20h (T2–T6)</div></div>`;
+}
+function calcEV(){
+  const g=EV_GIA[evCap];
+  const bt=parseInt(document.getElementById('ev-bt').value)||0;
+  const td=parseInt(document.getElementById('ev-td').value)||0;
+  const cd=parseInt(document.getElementById('ev-cd').value)||0;
+  const kwh=bt+td+cd;
+  const mbt=bt*g.bt,mtd=td*g.td,mcd=cd*g.cd;
+  const tong=mbt+mtd+mcd;
+  const kg=[{kwh:bt,gia:g.bt,money:mbt},{kwh:td,gia:g.td,money:mtd},{kwh:cd,gia:g.cd,money:mcd}];
+  document.getElementById('ev-result').innerHTML=renderResult(tong,null,'Trạm sạc EV ('+evCap+')',
+    `<div class="info-box info-red"><span class="info-ico">⚠️</span><div><strong>Giá tạm/placeholder — chưa xác minh.</strong> Anh vui lòng cập nhật đúng đơn giá theo văn bản chính thức của EVN/Bộ Công Thương áp dụng cho trạm sạc xe điện trước khi dùng để tính tiền thật cho khách hàng.</div></div>`,kwh,kg);
+  evLastResult={type:'Trạm sạc EV',kwh,tong,detail:evCap};
+}
+
+/* ══════════ SAVE/HISTORY ══════════ */
+let currentGroup='sh';
+function saveCurrent(){
+  const map={sh:shLastResult,sx:sxLastResult,kd:kdLastResult,hcsn:hcsnLastResult,bb:bbLastResult,ev:evLastResult};
+  const r=map[currentGroup];
+  if(!r){showToast('⚠️ Chưa có kết quả để lưu');return;}
+  saveHistory(r.type,r.kwh,r.tong,r.detail);
+  showToast('✅ Đã lưu vào lịch sử tính tiền');
+}
+function renderHistory(){
+  if(history.length===0){document.getElementById('hist-content').innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--t3)"><div style="font-size:60px;margin-bottom:12px">📋</div><div>Chưa có lịch sử tính tiền</div></div>';return;}
+  const typeColors={'Sinh hoạt':'#10b981','Sản xuất':'#3b82f6','Kinh doanh':'#f59e0b','HCSN':'#8b5cf6','Bán buôn':'#06b6d4','Trạm sạc EV':'#22c55e'};
+  const typeIcos={'Sinh hoạt':'🏠','Sản xuất':'🏭','Kinh doanh':'🏪','HCSN':'🏛️','Bán buôn':'🏘️','Trạm sạc EV':'🔌'};
+  const histRows=history.map((h,i)=>{
+    const c=typeColors[h.type]||'#94a3b8';const ico=typeIcos[h.type]||'⚡';
+    return '<div class="hist-item">'+
+      '<div class="hist-ico" style="background:'+c+'22;border:1px solid '+c+'44">'+ico+'</div>'+
+      '<div class="hist-info">'+
+        '<div class="hist-type">'+h.type+'</div>'+
+        '<div class="hist-detail">'+h.kwh+' kWh · '+h.detail+'</div>'+
+      '</div>'+
+      '<div>'+
+        '<div class="hist-money" style="color:'+c+'">'+fmt(h.tong*1.08)+' đ</div>'+
+        '<div class="hist-time">'+h.time+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('hist-content').innerHTML='<div class="card"><div class="card-body" style="padding:0">'+histRows+'</div></div>';
+}
+function clearHistory(){
+  const btn=document.getElementById('btn-clear-hist');
+  if(btn&&btn.dataset.confirm==='1'){
+    history=[];localStorage.removeItem('dlln_dien_hist');renderHistory();
+    showToast('🗑 Đã xóa lịch sử');btn.textContent='Xóa tất cả';btn.dataset.confirm='0';
+  }else if(btn){btn.textContent='Nhấn lần nữa để xác nhận';btn.dataset.confirm='1';setTimeout(()=>{btn.textContent='Xóa tất cả';btn.dataset.confirm='0';},3000);}
+}
+
+/* ══════════ BIỂU GIÁ TỔNG HỢP ══════════ */
+function renderBieuGia(){
+  var capSX={'110kv':'>=110kV','22-110kv':'22-110kV','6-22kv':'6-22kV','duoi6kv':'<6kV'};
+  var capKD={'22kv':'>=22kV','6-22kv':'6-22kV','duoi6kv':'<6kV'};
+  var rowsSH5=SH_5BAC.map(function(b,i){return '<div class="bd-row"><div class="bd-num" style="background:'+colors[i]+'">'+(i+1)+'</div><div class="bd-info"><div class="bd-kwh">'+(b.tu===0?0:b.tu+1)+(b.den===Infinity?' kWh tro len':'–'+b.den+' kWh')+'</div></div><div class="bd-money">'+fmt(b.gia)+' d/kWh</div></div>';}).join('');
+  var rowsSH6=SH_6BAC.map(function(b,i){return '<div class="bd-row"><div class="bd-num" style="background:'+colors[i]+'">'+(i+1)+'</div><div class="bd-info"><div class="bd-kwh">'+(b.tu===0?0:b.tu+1)+(b.den===Infinity?' kWh tro len':'–'+b.den+' kWh')+'</div></div><div class="bd-money">'+fmt(b.gia)+' d/kWh</div></div>';}).join('');
+  var rowsSX=Object.keys(SX_GIA).map(function(k){var v=SX_GIA[k];return '<tr><td>'+(capSX[k]||k)+'</td><td>'+fmt(v.bt)+'</td><td style="color:#059669">'+fmt(v.td)+'</td><td style="color:#dc2626">'+fmt(v.cd)+'</td></tr>';}).join('');
+  var rowsKD=Object.keys(KD_GIA).map(function(k){var v=KD_GIA[k];return '<tr><td>'+(capKD[k]||k)+'</td><td>'+fmt(v.bt)+'</td><td style="color:#059669">'+fmt(v.td)+'</td><td style="color:#dc2626">'+fmt(v.cd)+'</td></tr>';}).join('');
+  var rowsEV=Object.keys(EV_GIA).map(function(k){var v=EV_GIA[k];return '<tr><td>'+(capKD[k]||k)+'</td><td>'+fmt(v.bt)+'</td><td style="color:#059669">'+fmt(v.td)+'</td><td style="color:#dc2626">'+fmt(v.cd)+'</td></tr>';}).join('');
+  function bacRows(bacs){return bacs.map(function(b,i){return '<div class="bd-row"><div class="bd-num" style="background:'+colors[i]+'">'+(i+1)+'</div><div class="bd-info"><div class="bd-kwh">'+(b.tu===0?0:b.tu+1)+(b.den===Infinity?' kWh tro len':'–'+b.den+' kWh')+'</div></div><div class="bd-money">'+fmt(b.gia)+' d/kWh</div></div>';}).join('');}
+  document.getElementById('bieu-content').innerHTML=
+    '<div class="info-box info-green"><span class="info-ico">📌</span><div>Toàn bộ mức giá <strong>chưa bao gồm VAT 8%</strong>. Hiệu lực từ <strong>10/05/2025</strong> theo <strong>QĐ 1279/QĐ-BCT ngày 09/05/2025</strong>.</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏠 Sinh hoạt — 6 bậc (theo QĐ 1279/QĐ-BCT, đang áp dụng)</div></div><div class="card-body" style="padding:0">'+rowsSH6+'</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏠 Sinh hoạt — 5 bậc (QĐ 14/2025/QĐ-TTg, chưa áp dụng)</div></div><div class="card-body" style="padding:0">'+rowsSH5+'</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏭 Sản xuất — theo cấp ĐA & khung giờ</div></div><div class="card-body" style="padding:0"><table class="cmp-table"><thead><tr><th>Cấp ĐA</th><th>Bình thường</th><th>Thấp điểm</th><th>Cao điểm</th></tr></thead><tbody>'+rowsSX+'</tbody></table></div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏪 Kinh doanh — theo cấp ĐA & khung giờ</div></div><div class="card-body" style="padding:0"><table class="cmp-table"><thead><tr><th>Cấp ĐA</th><th>Bình thường</th><th>Thấp điểm</th><th>Cao điểm</th></tr></thead><tbody>'+rowsKD+'</tbody></table></div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏛️ Hành chính sự nghiệp</div></div><div class="card-body" style="padding:0"><table class="cmp-table"><thead><tr><th>Loại đơn vị</th><th>&gt;=6kV</th><th>&lt;6kV</th></tr></thead><tbody><tr><td>BV/Trường/Nhà trẻ</td><td>1.940</td><td>2.072</td></tr><tr><td>Chiếu sáng CC / HCSN</td><td>2.138</td><td>2.226</td></tr></tbody></table></div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🔌 Trạm sạc xe điện (EV) — ⚠️ tạm/placeholder</div></div><div class="card-body" style="padding:0"><table class="cmp-table"><thead><tr><th>Cấp ĐA</th><th>Bình thường</th><th>Thấp điểm</th><th>Cao điểm</th></tr></thead><tbody>'+rowsEV+'</tbody></table></div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🌾 Bán buôn Nông thôn</div></div><div class="card-body" style="padding:0">'+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">Sinh hoạt — bậc thang</div>'+bacRows(BB_GIA['nt-sh'])+
+      '<div class="bd-row"><div class="bd-num" style="background:#06b6d4">•</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giá cố định</div></div><div class="bd-money">'+fmt(BB_GIA['nt-kd'])+' d/kWh</div></div>'+
+    '</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏙️ Bán buôn Tập thể — Thành phố/Thị xã</div></div><div class="card-body" style="padding:0">'+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">SH — TBA do Bên bán điện đầu tư</div>'+bacRows(BB_GIA['tp-sh-ban'])+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">SH — TBA do Bên mua điện đầu tư</div>'+bacRows(BB_GIA['tp-sh-mua'])+
+      '<div class="bd-row"><div class="bd-num" style="background:#06b6d4">•</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giá cố định</div></div><div class="bd-money">'+fmt(BB_GIA['tp-kd'])+' d/kWh</div></div>'+
+    '</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏘️ Bán buôn Tập thể — Thị trấn/Huyện lỵ</div></div><div class="card-body" style="padding:0">'+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">SH — TBA do Bên bán điện đầu tư</div>'+bacRows(BB_GIA['tt-sh-ban'])+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">SH — TBA do Bên mua điện đầu tư</div>'+bacRows(BB_GIA['tt-sh-mua'])+
+      '<div class="bd-row"><div class="bd-num" style="background:#06b6d4">•</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giá cố định</div></div><div class="bd-money">'+fmt(BB_GIA['tt-kd'])+' d/kWh</div></div>'+
+    '</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">🏬 Bán buôn Tổ hợp thương mại-dịch vụ-sinh hoạt</div></div><div class="card-body" style="padding:0">'+
+      '<div style="padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--t2)">Sinh hoạt — bậc thang</div>'+bacRows(BB_GIA['th-sh'])+
+      '<div class="bd-row"><div class="bd-num" style="background:#10b981">BT</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giờ bình thường</div></div><div class="bd-money">'+fmt(BB_GIA['th-kd'].bt)+' d/kWh</div></div>'+
+      '<div class="bd-row"><div class="bd-num" style="background:#3b82f6">TĐ</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giờ thấp điểm</div></div><div class="bd-money">'+fmt(BB_GIA['th-kd'].td)+' d/kWh</div></div>'+
+      '<div class="bd-row"><div class="bd-num" style="background:#ef4444">CĐ</div><div class="bd-info"><div class="bd-kwh">Mục đích khác — Giờ cao điểm</div></div><div class="bd-money">'+fmt(BB_GIA['th-kd'].cd)+' d/kWh</div></div>'+
+    '</div></div>'+
+    '<div class="card"><div class="card-hd"><div class="card-title">⚡ Công tơ trả trước & Chợ</div></div><div class="card-body" style="padding:0">'+
+      '<div class="bd-row"><div class="bd-num" style="background:#8b5cf6">TT</div><div class="bd-info"><div class="bd-kwh">Công tơ thẻ trả trước — Giá cố định</div></div><div class="bd-money">2.909 d/kWh</div></div>'+
+      '<div class="bd-row"><div class="bd-num" style="background:#06b6d4">CH</div><div class="bd-info"><div class="bd-kwh">Bán buôn Chợ — Giá cố định</div></div><div class="bd-money">'+fmt(BB_GIA['cho'])+' d/kWh</div></div>'+
+    '</div></div>'+
+    '<div class="info-box info-amber"><span class="info-ico">📋</span><div>Nguồn: QĐ 1279/QĐ-BCT ngày 09/05/2025 của Bộ Công Thương.</div></div>';
+}
+
+/* ══════════ NAVIGATION ══════════ */
+function switchGroup(g,btn){
+  currentGroup=g;
+  document.querySelectorAll('.gtab').forEach(b=>{b.classList.remove('active');b.style.color='';b.style.borderBottomColor='';b.style.background='';});
+  btn.classList.add('active');
+  const c=btn.dataset.color||'#047857';
+  btn.style.color=c;
+  btn.style.borderBottomColor=c;
+  btn.style.background=c+'14';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+g).classList.add('active');
+  window.scrollTo(0,0);
+}
+function switchPage(pg,btn){
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(pg==='calc'){closePage('bieu');closePage('hist');}
+  else if(pg==='bieu'){renderBieuGia();document.getElementById('overlay-bieu').style.display='block';window.scrollTo(0,0);}
+  else if(pg==='hist'){renderHistory();document.getElementById('overlay-hist').style.display='block';window.scrollTo(0,0);}
+}
+function closePage(pg){
+  document.getElementById('overlay-'+pg).style.display='none';
+  document.getElementById('nb-calc').classList.add('active');
+  document.getElementById('nb-'+pg).classList.remove('active');
+}
+
+/* ══════════ INIT ══════════ */
+(function init(){
+  const today=new Date();
+  document.getElementById('sh-thang').value=today.getMonth()+1;
+  document.getElementById('sh-nam').value=today.getFullYear();
+  document.getElementById('sh-ngay').value=soNgayCuaThang(today.getMonth()+1,today.getFullYear());
+  const activeTab=document.querySelector('.gtab.active');
+  if(activeTab){
+    const c=activeTab.dataset.color||'#047857';
+    activeTab.style.color=c;activeTab.style.borderBottomColor=c;activeTab.style.background=c+'14';
+  }
+  renderSXKG();renderKDKG();renderEVKG();
+  calcSH();calcSX();calcKD();calcHCSN();calcBB();calcEV();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
