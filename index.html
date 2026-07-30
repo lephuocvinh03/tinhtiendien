@@ -176,7 +176,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div style="display:flex;align-items:center;gap:10px">
     <div class="hd-logo">⚡</div>
     <div class="hd-info">
-      <div class="hd-sub">Điện lực Lộc Ninh · QĐ 1279/QĐ-BCT · 14/2025/QĐ-TTg</div>
+      <div class="hd-sub">Điện lực Lộc Ninh</div>
     </div>
     <div class="hd-badge">2025–2026</div>
   </div>
@@ -197,10 +197,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 <!-- ══════════ PANEL: SINH HOẠT ══════════ -->
 <div class="panel active" id="p-sh">
-  <div class="info-box info-green">
-    <span class="info-ico">🏠</span>
-    <div><strong>Biểu giá bậc thang lũy tiến — Hiệu lực từ 10/05/2025</strong><br>Áp dụng QĐ 1279/QĐ-BCT (6 bậc) và QĐ 14/2025/QĐ-TTg (5 bậc từ 29/05/2025). Chưa bao gồm VAT 8%.</div>
-  </div>
 
   <!-- Chọn biểu giá -->
   <div class="card">
@@ -213,7 +209,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       </div>
       <div id="sh-bieu-info" class="info-box info-blue" style="margin-bottom:0">
         <span class="info-ico">ℹ️</span>
-        <div id="sh-bieu-desc">Biểu giá 5 bậc theo QĐ 14/2025/QĐ-TTg — Bậc rẻ nhất: 1.984 đ/kWh · Bậc cao nhất: 3.967 đ/kWh</div>
+        <div id="sh-bieu-desc">Biểu giá 6 bậc — Bậc 1: 1.984 đ/kWh · Bậc 6: 3.460 đ/kWh</div>
       </div>
     </div>
   </div>
@@ -723,7 +719,7 @@ function setSHBieu(v,btn){
   shBieu=v;
   document.querySelectorAll('#sh-bieu-chips .chip').forEach(c=>c.classList.remove('active'));
   btn.classList.add('active');
-  const descs={'5bac':'Biểu giá 5 bậc theo QĐ 14/2025/QĐ-TTg (từ 29/05/2025) — Bậc 1: 1.984 đ · Bậc 5: 3.967 đ/kWh','6bac':'Biểu giá 6 bậc theo QĐ 1279/QĐ-BCT (10/05–28/05/2025) — Bậc 1: 1.984 đ · Bậc 6: 3.460 đ/kWh'};
+  const descs={'5bac':'Biểu giá 5 bậc — Bậc 1: 1.984 đ · Bậc 5: 3.967 đ/kWh','6bac':'Biểu giá 6 bậc — Bậc 1: 1.984 đ · Bậc 6: 3.460 đ/kWh'};
   document.getElementById('sh-bieu-desc').textContent=descs[v];
   calcSH();
 }
@@ -747,7 +743,14 @@ function scaleBacThangTheoNgay(bacs,soNgay,soNgayGoc){
   let prevDen=0;
   return bacs.map(b=>{
     const tu=prevDen;
-    const den=b.den===Infinity?Infinity:Math.round(b.den*heso);
+    let den;
+    if(b.den===Infinity){
+      den=Infinity;
+    }else{
+      const rongGoc=b.den-b.tu; // độ rộng gốc của bậc này
+      const rongMoi=Math.round(rongGoc*heso); // làm tròn theo độ rộng, không theo mốc lũy kế
+      den=tu+rongMoi;
+    }
     prevDen=den;
     return{tu,den,gia:b.gia};
   });
