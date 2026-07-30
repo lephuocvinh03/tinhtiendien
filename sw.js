@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tien-dien-cache-v1';
+const CACHE_NAME = 'tien-dien-cache-v2';
 const FILES_TO_CACHE = [
   './index.html',
   './manifest.json',
@@ -22,17 +22,33 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// HTML (trang chinh): uu tien lay ban MOI tu mang truoc, chi dung cache khi mat mang.
+// File tinh khac (icon, manifest): uu tien cache cho nhanh, co mang thi van am tham cap nhat cache.
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((response) => {
-        return caches.open(CACHE_NAME).then((cache) => {
-          if (event.request.method === 'GET' && response.status === 200) {
-            cache.put(event.request, response.clone());
-          }
+  const req = event.request;
+  const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+
+  if (isHTML) {
+    event.respondWith(
+      fetch(req)
+        .then((response) => {
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, response.clone()));
           return response;
-        });
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const network = fetch(req).then((response) => {
+        if (req.method === 'GET' && response.status === 200) {
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, response.clone()));
+        }
+        return response;
       }).catch(() => cached);
+      return cached || network;
     })
   );
 });
